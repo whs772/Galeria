@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galeria de imagens</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eceff1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Galeria">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+  --bg: #eceff1;
+  --surface: #ffffff;
+  --ink: #14181c;
+  --muted: #5b6670;
+  --line: #b9c3cb;
+  --accent: #0f5c7a;
+  --accent-ink: #ffffff;
+  --scrim: rgba(10, 14, 18, 0.72);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f1418; --surface: #182027; --ink: #e8edf0; --muted: #93a1ab;
+    --line: #3a4753; --accent: #6cc0e0; --accent-ink: #08222d;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1418; --surface: #182027; --ink: #e8edf0; --muted: #93a1ab;
+  --line: #3a4753; --accent: #6cc0e0; --accent-ink: #08222d;
+}
+*, *::before, *::after { box-sizing: inherit; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+}
+main { max-width: 1400px; margin: 0 auto; padding: 8px 8px 32px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.cell {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1 / 1;
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.cell.filled { border: 2px solid var(--surface); }
+.cell img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.empty {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  padding: 8px;
+}
+[hidden] { display: none !important; }
+
+.btn {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 9px 14px;
+  min-height: 40px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn.small { font-size: 0.82rem; padding: 6px 10px; min-height: 34px; }
+.btn.on-image { background: var(--scrim); color: #fff; border-color: rgba(255, 255, 255, 0.45); }
+.btn:hover { filter: brightness(1.1); }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cell .btn:focus-visible, .cell textarea:focus-visible { outline-color: #fff; outline-offset: -3px; }
+
+.remove {
+  position: absolute; top: 4px; right: 4px;
+  width: 44px; height: 44px; padding: 0;
+  font-size: 2.2rem; line-height: 1;
+  border: 0; background: transparent;
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.95), 0 1px 8px rgba(0, 0, 0, 0.8);
+  cursor: pointer;
+}
+.remove:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+.overlay {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 36px 3px 3px;
+  max-height: 85%;
+  overflow-y: auto;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.64) 60%, rgba(0, 0, 0, 0) 100%);
+  color: #fff;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: flex-start; gap: 8px;
+}
+.overlay .cap {
+  font: inherit; font-size: 0.98rem; font-weight: 700; line-height: 1.35;
+  color: #74eb34;
+  text-shadow: 0 0 2px #000, 0 0 4px #000, 0 1px 3px #000, 0 2px 8px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  min-height: 40px; padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(0, 0, 0, 0.6);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.overlay .cap.has-caption {
+  width: 100%;
+  padding: 6px 2px 1px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+.overlay .cap.has-caption:hover { background: rgba(0, 0, 0, 0.3); }
+.overlay .cap:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.overlay form { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.overlay .row { display: flex; gap: 8px; justify-content: flex-start; }
+.overlay textarea {
+  display: block;
+  width: 100%;
+  font: inherit; font-size: 0.95rem; line-height: 1.35;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.96);
+  color: #14181c;
+  resize: none;
+}
+
+.actions { margin-top: 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.count { color: var(--muted); font-size: 0.9rem; }
+@media (max-width: 420px) {
+  .grid { gap: 4px; }
+  .btn { font-size: 0.82rem; padding: 8px 10px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <section class="grid" id="grid" aria-label="Galeria"></section>
+
+  <div class="actions">
+    <button type="button" class="btn ghost" id="addRow">Adicionar linha</button>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+</main>
+
+<script>
+(function () {
+  var COLS = 2;
+  var INITIAL_ROWS = 2;
+  var grid = document.getElementById('grid');
+  var countEl = document.getElementById('count');
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  var dbp = null;
+  try {
+    dbp = new Promise(function (ok, fail) {
+      var r = indexedDB.open('galeria-pwa', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { ok(r.result); };
+      r.onerror = function () { fail(r.error); };
+    });
+  } catch (e) {}
+
+  function store(mode, fn, done) {
+    if (!dbp) return Promise.resolve(null);
+    return dbp.then(function (db) {
+      return new Promise(function (ok, fail) {
+        var tx = db.transaction('kv', mode);
+        var out = fn(tx.objectStore('kv'));
+        tx.oncomplete = function () { ok(done ? done(out) : null); };
+        tx.onerror = tx.onabort = function () { fail(tx.error); };
+      });
+    }).catch(function () { return null; });
+  }
+  function saveCell(i, blob, caption) {
+    store('readwrite', function (kv) { kv.put({ blob: blob, caption: caption }, 'cell:' + i); });
+  }
+  function delCell(i) { store('readwrite', function (kv) { kv.delete('cell:' + i); }); }
+  function saveRows(n) { store('readwrite', function (kv) { kv.put(n, 'rows'); }); }
+  function loadState() {
+    return store('readonly', function (kv) {
+      var range = IDBKeyRange.bound('cell:', 'cell:\uffff');
+      return { rows: kv.get('rows'), vals: kv.getAll(range), keys: kv.getAllKeys(range) };
+    }, function (o) {
+      return { rows: o.rows.result, vals: o.vals.result, keys: o.keys.result };
+    });
+  }
+
+  function createCell(index, saved) {
+    var url = null, blob = null, caption = '', editing = false;
+
+    var cell = el('figure', 'cell');
+    var empty = el('div', 'empty');
+    var pick = el('button', 'btn', 'Selecionar imagem');
+    pick.type = 'button';
+    empty.appendChild(pick);
+
+    var input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.hidden = true;
+
+    var img = document.createElement('img');
+    img.alt = '';
+    var remove = el('button', 'remove', '×');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Remover imagem');
+    var overlay = el('figcaption', 'overlay');
+
+    cell.append(empty, input, img, remove, overlay);
+
+    pick.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      input.value = '';
+      if (!file || file.type.indexOf('image/') !== 0) return;
+      blob = file;
+      url = URL.createObjectURL(file);
+      caption = '';
+      saveCell(index, blob, caption);
+      editing = false;
+      render();
+      update();
+    });
+    remove.addEventListener('click', function () {
+      if (url) URL.revokeObjectURL(url);
+      url = null; blob = null; caption = ''; editing = false;
+      delCell(index);
+      render();
+      update();
+      pick.focus();
+    });
+
+    function render() {
+      var has = !!url;
+      cell.classList.toggle('filled', has);
+      empty.hidden = has;
+      img.hidden = remove.hidden = overlay.hidden = !has;
+      if (!has) { img.removeAttribute('src'); img.alt = ''; return; }
+      img.src = url;
+      img.alt = caption.replace(/\s*\n\s*/g, ' ');
+      overlay.textContent = '';
+
+      if (editing) {
+        var form = el('form');
+        var field = document.createElement('textarea');
+        field.rows = 3;
+        field.maxLength = 300;
+        field.value = caption;
+        field.placeholder = 'Legenda (Enter quebra a linha)';
+        field.setAttribute('aria-label', 'Legenda da imagem');
+        var row = el('div', 'row');
+        var save = el('button', 'btn small', 'Salvar');
+        save.type = 'submit';
+        var cancel = el('button', 'btn small on-image', 'Cancelar');
+        cancel.type = 'button';
+        row.append(save, cancel);
+        form.append(field, row);
+        overlay.appendChild(form);
+
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          caption = field.value.replace(/\r\n?/g, '\n').trim();
+          saveCell(index, blob, caption);
+          editing = false;
+          render();
+          overlay.querySelector('button').focus();
+        });
+        cancel.addEventListener('click', function () {
+          editing = false;
+          render();
+          overlay.querySelector('button').focus();
+        });
+        field.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') cancel.click();
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save.click(); }
+        });
+        field.focus();
+      } else {
+        var edit = el('button', caption ? 'cap has-caption' : 'cap', caption || 'Adicionar legenda');
+        edit.type = 'button';
+        edit.setAttribute('aria-label', caption ? 'Editar legenda: ' + caption : 'Adicionar legenda');
+        if (caption) edit.title = 'Editar legenda';
+        edit.addEventListener('click', function () { editing = true; render(); });
+        overlay.appendChild(edit);
+      }
+    }
+
+    if (saved && saved.blob) {
+      blob = saved.blob;
+      url = URL.createObjectURL(blob);
+      caption = saved.caption || '';
+    }
+    render();
+    return cell;
+  }
+
+  function addRow(saved) {
+    for (var i = 0; i < COLS; i++) {
+      var idx = grid.children.length;
+      grid.appendChild(createCell(idx, saved && saved[idx]));
+    }
+    update();
+  }
+
+  function update() {
+    var cells = grid.children.length;
+    var filled = grid.querySelectorAll('.cell.filled').length;
+    countEl.textContent = (cells / COLS) + ' linhas, ' + filled + ' de ' + cells + ' espaços preenchidos';
+  }
+
+  document.getElementById('addRow').addEventListener('click', function () {
+    addRow();
+    saveRows(grid.children.length / COLS);
+    var last = grid.lastElementChild;
+    if (last) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+  loadState().then(function (s) {
+    var saved = {}, maxIdx = -1;
+    if (s && s.keys) s.keys.forEach(function (k, n) {
+      var i = parseInt(String(k).slice(5), 10);
+      if (s.vals[n] && s.vals[n].blob) { saved[i] = s.vals[n]; if (i > maxIdx) maxIdx = i; }
+    });
+    var rows = Math.max(INITIAL_ROWS, (s && s.rows) || 0, Math.ceil((maxIdx + 1) / COLS));
+    for (var r = 0; r < rows; r++) addRow(saved);
+  });
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
