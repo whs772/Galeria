@@ -1,5 +1,5 @@
 // Ao alterar qualquer arquivo do app, mude a versão abaixo para forçar a atualização.
-const CACHE = 'galeria-v1';
+const CACHE = 'galeria-v2';
 const ASSETS = [
   './',
   './index.html',
