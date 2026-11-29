@@ -4,15 +4,72 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Galeria de imagens</title>
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#eceff1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1418" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Galeria">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="Galeria de imagens com legendas. Instalável como app; tudo fica salvo no seu aparelho.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Galeria de imagens">
+<meta property="og:description" content="Galeria de imagens com legendas. Instalável como app.">
+<script>
+/* Ícones e manifesto gerados aqui mesmo, para o app ser um único ficheiro. */
+(function () {
+  function shape(x, a, b, w, h, r) {
+    x.beginPath();
+    if (x.roundRect) x.roundRect(a, b, w, h, r); else x.rect(a, b, w, h);
+  }
+  function icon(size, pad, round) {
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    var x = c.getContext('2d');
+    if (!x) return '';
+    x.fillStyle = '#0f1418';
+    if (round) { shape(x, 0, 0, size, size, size * 0.22); x.fill(); } else x.fillRect(0, 0, size, size);
+    var inner = size * (1 - 2 * pad), gap = inner * 0.07, s = (inner - gap) / 2;
+    for (var r = 0; r < 2; r++) {
+      for (var k = 0; k < 2; k++) {
+        x.fillStyle = (r + k === 0) ? '#74eb34' : '#2b3a46';
+        shape(x, size * pad + k * (s + gap), size * pad + r * (s + gap), s, s, s * 0.14);
+        x.fill();
+      }
+    }
+    return c.toDataURL('image/png');
+  }
+  function link(rel, href, type) {
+    var l = document.createElement('link');
+    l.rel = rel; l.href = href;
+    if (type) l.type = type;
+    document.head.appendChild(l);
+  }
+  try {
+    link('icon', icon(64, 0.12, true), 'image/png');
+    link('apple-touch-icon', icon(180, 0.2, false));
+    if (location.protocol.indexOf('http') !== 0) return;
+    var base = location.href.split('#')[0].split('?')[0];
+    var dir = base.slice(0, base.lastIndexOf('/') + 1);
+    var manifest = {
+      id: dir,
+      name: 'Galeria de imagens',
+      short_name: 'Galeria',
+      lang: 'pt-BR',
+      start_url: base,
+      scope: dir,
+      display: 'standalone',
+      background_color: '#eceff1',
+      theme_color: '#eceff1',
+      icons: [
+        { src: icon(192, 0.2, true), sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: icon(512, 0.2, true), sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: icon(512, 0.26, false), sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+      ]
+    };
+    link('manifest', URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })));
+  } catch (e) {}
+})();
+</script>
 <style>
 :root {
   box-sizing: border-box;
@@ -362,12 +419,6 @@ main { max-width: 1400px; margin: 0 auto; padding: 8px 8px 32px; }
   });
 })();
 </script>
-<script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
-  });
-}
-</script>
 </body>
-</html>
+  </html>
+  
